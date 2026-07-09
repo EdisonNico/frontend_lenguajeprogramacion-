@@ -1,4 +1,5 @@
-import React, { createContext, useState, useContext } from 'react'
+import React, { createContext, useState, useContext, useEffect } from 'react'
+import api from '../services/api'
 
 const AuthContext = createContext()
 
@@ -6,23 +7,39 @@ export const useAuth = () => useContext(AuthContext)
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
 
-  const login = (email, password) => {
-    // Simulación de login - cualquier credencial no vacía funciona
-    if (email && password) {
-      setUser({ email, name: email.split('@')[0] })
-      return true
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      setUser({ token });
     }
-    return false
+    setLoading(false);
+  }, [])
+
+  const login = async (dni, password) => {
+    try {
+      const response = await api.auth.login(dni, password);
+      if (response && response.token) {
+        localStorage.setItem('token', response.token);
+        setUser({ dni, token: response.token });
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error("Error al iniciar sesión:", error);
+      return false;
+    }
   }
 
   const logout = () => {
-    setUser(null)
+    localStorage.removeItem('token');
+    setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
-      {children}
+    <AuthContext.Provider value={{ user, login, logout, loading }}>
+      {!loading && children}
     </AuthContext.Provider>
   )
 }

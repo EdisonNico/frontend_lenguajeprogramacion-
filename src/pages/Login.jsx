@@ -5,19 +5,19 @@ import Card from '../components/Card'
 import '../styles/global.css'
 
 const Login = () => {
-  const [email, setEmail] = useState('')
+  const [dni, setDni] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const { login } = useAuth()
   const navigate = useNavigate()
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    const success = login(email, password)
+    const success = await login(dni, password)
     if (success) {
       navigate('/dashboard')
     } else {
-      setError('Credenciales inválidas')
+      setError('Credenciales inválidas o DNI no registrado')
     }
   }
 
@@ -27,11 +27,11 @@ const Login = () => {
         <form onSubmit={handleSubmit} className="login-form">
           {error && <div className="error-message">{error}</div>}
           <div className="form-group">
-            <label>Email</label>
+            <label>DNI</label>
             <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              type="text"
+              value={dni}
+              onChange={(e) => setDni(e.target.value)}
               required
             />
           </div>
