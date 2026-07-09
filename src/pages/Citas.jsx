@@ -1,117 +1,190 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Table from '../components/Table'
 import Card from '../components/Card'
-import { FaEdit, FaTrash, FaPlus } from 'react-icons/fa'
-import { mockCitas, mockPacientes, mockMedicos } from '../data/mockData'
+import { FaEdit, FaTrash, FaPlus, FaCheck } from 'react-icons/fa'
+import api from '../services/api'
 
 const Citas = () => {
-  const [citas, setCitas] = useState(mockCitas)
+  const [citas, setCitas] = useState([])
+  const [pacientes, setPacientes] = useState([])
+  const [medicos, setMedicos] = useState([])
+  const [especialidades, setEspecialidades] = useState([])
+  const [consultorios, setConsultorios] = useState([])
+  
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState(null)
   const [formData, setFormData] = useState({
     pacienteId: '',
     medicoId: '',
+    especialidadId: '',
+    consultorioId: '',
     fecha: '',
-    hora: '',
-    estado: 'Pendiente'
+    hora: ''
   })
 
-  const columns = [
-    { label: 'ID', key: 'id' },
-    { label: 'Paciente', key: 'pacienteNombre' },
-    { label: 'Médico', key: 'medicoNombre' },
-    { label: 'Fecha', key: 'fecha' },
-    { label: 'Hora', key: 'hora' },
-    { label: 'Estado', key: 'estado' },
-  ]
+  useEffect(() => {
+    fetchCitas();
+    loadDropdownData();
+  }, []);
 
-  const getPacienteNombre = (id) => {
-    const p = mockPacientes.find(p => p.id === parseInt(id))
-    return p ? p.nombre : ''
+  const fetchCitas = async () => {
+    try {
+      const data = await api.citas.listar();
+      setCitas(data || []);
+    } catch (error) {
+      console.error("Error al cargar citas:", error);
+    }
+  };
+
+  const loadDropdownData = async () => {
+    try {
+      const pts = await api.pacientes.listar();
+      setPacientes(pts || []);
+
+      const mds = await api.medicos.listar();
+      setMedicos(mds || []);
+
+      const esps = await api.especialidades.listar();
+      setEspecialidades(esps || []);
+
+      const cons = await api.consultorios.listarDisponibles();
+      setConsultorios(cons || []);
+    } catch (error) {
+      console.error("Error al cargar datos auxiliares para citas:", error);
+    }
+  };
+
+  const getEstadoLabel = (estadoNum) => {
+    switch (estadoNum) {
+      case 1: return 'Programada';
+      case 2: return 'Atendida';
+      case 3: return 'Cancelada';
+      case 4: return 'Reprogramada';
+      default: return 'Desconocido';
+    }
   }
 
-  const getMedicoNombre = (id) => {
-    const m = mockMedicos.find(m => m.id === parseInt(id))
-    return m ? m.nombre : ''
+  const handleDelete = async (cita) => {
+    if (confirm(`¿Cancelar la cita del paciente ${cita.pacienteNombre}?`)) {
+      try {
+        await api.citas.cancelar(cita.id);
+        fetchCitas();
+      } catch (error) {
+        alert("Error al cancelar cita: " + error.message);
+      }
+    }
   }
 
-  const handleDelete = (cita) => {
-    if (confirm(`¿Cancelar cita?`)) {
-      setCitas(citas.filter(c => c.id !== cita.id))
+  const handleAtender = async (cita) => {
+    if (confirm(`¿Marcar la cita como atendida?`)) {
+      try {
+        await api.citas.atender(cita.id);
+        fetchCitas();
+      } catch (error) {
+        alert("Error al marcar cita como atendida: " + error.message);
+      }
     }
   }
 
   const handleEdit = (cita) => {
     setEditing(cita.id)
     setFormData({
-      pacienteId: cita.pacienteId,
-      medicoId: cita.medicoId,
-      fecha: cita.fecha,
-      hora: cita.hora,
-      estado: cita.estado
+      pacienteId: cita.paciente ? cita.paciente.id : '',
+      medicoId: cita.medico ? cita.medico.id : '',
+      especialidadId: cita.especialidad ? cita.especialidad.id : '',
+      consultorioId: cita.consultorio ? cita.consultorio.id : '',
+      fecha: cita.fecha || '',
+      hora: cita.hora ? cita.hora.substring(0, 5) : ''
     })
     setShowModal(true)
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    const pacienteNombre = getPacienteNombre(formData.pacienteId)
-    const medicoNombre = getMedicoNombre(formData.medicoId)
-    if (editing) {
-      setCitas(citas.map(c => c.id === editing ? {
-        ...c,
-        ...formData,
-        pacienteNombre,
-        medicoNombre
-      } : c))
-    } else {
-      const newId = Math.max(...citas.map(c => c.id), 0) + 1
-      setCitas([...citas, {
-        id: newId,
-        ...formData,
-        pacienteNombre,
-        medicoNombre
-      }])
+    
+    // Formatear hora de HH:mm a HH:mm:00 para Java LocalTime
+    const formattedHora = formData.hora.length === 5 ? `${formData.hora}:00` : formData.hora;
+
+    const payload = {
+      idPaciente: parseInt(formData.pacienteId),
+      idMedico: parseInt(formData.medicoId),
+      idConsultorio: parseInt(formData.consultorioId),
+      idEspecialidad: parseInt(formData.especialidadId),
+      fecha: formData.fecha,
+      hora: formattedHora
     }
-    setShowModal(false)
-    setEditing(null)
-    setFormData({ pacienteId: '', medicoId: '', fecha: '', hora: '', estado: 'Pendiente' })
+
+    try {
+      if (editing) {
+        await api.citas.reprogramar(editing, payload);
+      } else {
+        await api.citas.agendar(payload);
+      }
+      await fetchCitas();
+      setShowModal(false);
+      setEditing(null);
+      setFormData({ pacienteId: '', medicoId: '', especialidadId: '', consultorioId: '', fecha: '', hora: '' });
+    } catch (error) {
+      alert("Error al programar la cita: " + error.message);
+    }
   }
 
+  const columns = [
+    { label: 'ID', key: 'id' },
+    { label: 'Paciente', key: 'pacienteNombre' },
+    { label: 'Médico', key: 'medicoNombre' },
+    { label: 'Especialidad', key: 'especialidadNombre' },
+    { label: 'Consultorio', key: 'consultorioId' },
+    { label: 'Fecha', key: 'fecha' },
+    { label: 'Hora', key: 'hora' },
+    { label: 'Estado', key: 'estadoLabel' },
+  ]
+
   const actions = [
+    { icon: <FaCheck />, label: '', className: 'edit', handler: (c) => c.estado === 1 && handleAtender(c) },
     { icon: <FaEdit />, label: '', className: 'edit', handler: handleEdit },
-    { icon: <FaTrash />, label: '', className: 'delete', handler: handleDelete },
+    { icon: <FaTrash />, label: '', className: 'delete', handler: (c) => c.estado === 1 && handleDelete(c) },
   ]
 
   const tableData = citas.map(c => ({
-    ...c,
-    pacienteNombre: getPacienteNombre(c.pacienteId),
-    medicoNombre: getMedicoNombre(c.medicoId)
+    id: c.id,
+    estado: c.estado,
+    pacienteNombre: c.paciente ? c.paciente.nombre : 'N/A',
+    medicoNombre: c.medico ? c.medico.nombre : 'N/A',
+    especialidadNombre: c.especialidad ? c.especialidad.nombre : 'N/A',
+    consultorioId: c.consultorio ? c.consultorio.id : 'N/A',
+    fecha: c.fecha,
+    hora: c.hora,
+    estadoLabel: getEstadoLabel(c.estado)
   }))
 
   return (
     <div>
       <div className="page-header">
         <h1>Citas</h1>
-        <button className="btn-primary" onClick={() => { setEditing(null); setFormData({ pacienteId: '', medicoId: '', fecha: '', hora: '', estado: 'Pendiente' }); setShowModal(true) }}>
+        <button className="btn-primary" onClick={() => { setEditing(null); setFormData({ pacienteId: '', medicoId: '', especialidadId: '', consultorioId: '', fecha: '', hora: '' }); setShowModal(true) }}>
           <FaPlus /> Nueva Cita
         </button>
       </div>
       <Card>
-        <Table columns={columns} data={tableData} actions={actions} />
+        {tableData.length === 0 ? (
+          <div className="no-results">No se encontraron citas</div>
+        ) : (
+          <Table columns={columns} data={tableData} actions={actions} />
+        )}
       </Card>
 
       {showModal && (
         <div className="modal">
           <div className="modal-content">
-            <h2>{editing ? 'Editar Cita' : 'Nueva Cita'}</h2>
+            <h2>{editing ? 'Reprogramar Cita' : 'Nueva Cita'}</h2>
             <form onSubmit={handleSubmit}>
               <div className="form-group">
                 <label>Paciente</label>
                 <select value={formData.pacienteId} onChange={e => setFormData({ ...formData, pacienteId: e.target.value })} required>
                   <option value="">Seleccione</option>
-                  {mockPacientes.map(p => (
-                    <option key={p.id} value={p.id}>{p.nombre}</option>
+                  {pacientes.map(p => (
+                    <option key={p.id} value={p.id}>{p.nombre} (DNI: {p.dni})</option>
                   ))}
                 </select>
               </div>
@@ -119,9 +192,31 @@ const Citas = () => {
                 <label>Médico</label>
                 <select value={formData.medicoId} onChange={e => setFormData({ ...formData, medicoId: e.target.value })} required>
                   <option value="">Seleccione</option>
-                  {mockMedicos.map(m => (
+                  {medicos.map(m => (
                     <option key={m.id} value={m.id}>{m.nombre}</option>
                   ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Especialidad</label>
+                <select value={formData.especialidadId} onChange={e => setFormData({ ...formData, especialidadId: e.target.value })} required>
+                  <option value="">Seleccione</option>
+                  {especialidades.map(esp => (
+                    <option key={esp.id} value={esp.id}>{esp.nombre}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Consultorio</label>
+                <select value={formData.consultorioId} onChange={e => setFormData({ ...formData, consultorioId: e.target.value })} required>
+                  <option value="">Seleccione</option>
+                  {/* Si estamos editando, incluimos el consultorio actual en el dropdown */}
+                  {consultorios.map(con => (
+                    <option key={con.id} value={con.id}>Sala {con.id} (Piso {con.piso})</option>
+                  ))}
+                  {editing && formData.consultorioId && !consultorios.find(c => c.id === parseInt(formData.consultorioId)) && (
+                    <option value={formData.consultorioId}>Sala {formData.consultorioId}</option>
+                  )}
                 </select>
               </div>
               <div className="form-group">
@@ -131,15 +226,6 @@ const Citas = () => {
               <div className="form-group">
                 <label>Hora</label>
                 <input type="time" value={formData.hora} onChange={e => setFormData({ ...formData, hora: e.target.value })} required />
-              </div>
-              <div className="form-group">
-                <label>Estado</label>
-                <select value={formData.estado} onChange={e => setFormData({ ...formData, estado: e.target.value })}>
-                  <option value="Pendiente">Pendiente</option>
-                  <option value="Confirmada">Confirmada</option>
-                  <option value="Cancelada">Cancelada</option>
-                  <option value="Atendida">Atendida</option>
-                </select>
               </div>
               <div className="modal-actions">
                 <button type="button" onClick={() => setShowModal(false)}>Cancelar</button>
