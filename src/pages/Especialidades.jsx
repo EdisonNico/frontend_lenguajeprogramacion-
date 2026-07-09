@@ -1,14 +1,27 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Table from '../components/Table'
 import Card from '../components/Card'
 import { FaEdit, FaTrash, FaPlus } from 'react-icons/fa'
-import { mockEspecialidades } from '../data/mockData'
+import api from '../services/api'
 
 const Especialidades = () => {
-  const [especialidades, setEspecialidades] = useState(mockEspecialidades)
+  const [especialidades, setEspecialidades] = useState([])
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState(null)
   const [formData, setFormData] = useState({ nombre: '', descripcion: '' })
+
+  useEffect(() => {
+    fetchEspecialidades()
+  }, [])
+
+  const fetchEspecialidades = async () => {
+    try {
+      const data = await api.especialidades.listar()
+      setEspecialidades(data || [])
+    } catch (error) {
+      console.error("Error al cargar especialidades:", error)
+    }
+  }
 
   const columns = [
     { label: 'ID', key: 'id' },
@@ -16,29 +29,38 @@ const Especialidades = () => {
     { label: 'Descripción', key: 'descripcion' },
   ]
 
-  const handleDelete = (esp) => {
+  const handleDelete = async (esp) => {
     if (confirm(`¿Eliminar especialidad ${esp.nombre}?`)) {
-      setEspecialidades(especialidades.filter(e => e.id !== esp.id))
+      try {
+        await api.especialidades.eliminar(esp.id)
+        fetchEspecialidades()
+      } catch (error) {
+        alert("Error al eliminar especialidad: " + error.message)
+      }
     }
   }
 
   const handleEdit = (esp) => {
     setEditing(esp.id)
-    setFormData({ nombre: esp.nombre, descripcion: esp.descripcion })
+    setFormData({ nombre: esp.nombre, descripcion: esp.descripcion || '' })
     setShowModal(true)
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (editing) {
-      setEspecialidades(especialidades.map(e => e.id === editing ? { ...e, ...formData } : e))
-    } else {
-      const newId = Math.max(...especialidades.map(e => e.id), 0) + 1
-      setEspecialidades([...especialidades, { id: newId, ...formData }])
+    try {
+      if (editing) {
+        await api.especialidades.actualizar(editing, formData)
+      } else {
+        await api.especialidades.registrar(formData)
+      }
+      await fetchEspecialidades()
+      setShowModal(false)
+      setEditing(null)
+      setFormData({ nombre: '', descripcion: '' })
+    } catch (error) {
+      alert("Error al guardar especialidad: " + error.message)
     }
-    setShowModal(false)
-    setEditing(null)
-    setFormData({ nombre: '', descripcion: '' })
   }
 
   const actions = [
