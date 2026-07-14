@@ -1,78 +1,56 @@
-import React, { useState, useEffect } from 'react'
-import Table from '../components/Table'
-import Card from '../components/Card'
-import { FaEdit, FaTrash, FaPlus } from 'react-icons/fa'
-import api from '../services/api'
+import React, { useState } from 'react';
+import Table from '../components/Table';
+import Card from '../components/Card';
+import { FaEdit, FaTrash, FaPlus, FaBook } from 'react-icons/fa';
+import { mockEspecialidades } from '../data/mockData';
 
 const Especialidades = () => {
-  const [especialidades, setEspecialidades] = useState([])
-  const [showModal, setShowModal] = useState(false)
-  const [editing, setEditing] = useState(null)
-  const [formData, setFormData] = useState({ nombre: '', descripcion: '' })
-
-  useEffect(() => {
-    fetchEspecialidades()
-  }, [])
-
-  const fetchEspecialidades = async () => {
-    try {
-      const data = await api.especialidades.listar()
-      setEspecialidades(data || [])
-    } catch (error) {
-      console.error("Error al cargar especialidades:", error)
-    }
-  }
+  const [especialidades, setEspecialidades] = useState(mockEspecialidades);
+  const [showModal, setShowModal] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [formData, setFormData] = useState({ nombre: '', descripcion: '' });
 
   const columns = [
     { label: 'ID', key: 'id' },
     { label: 'Nombre', key: 'nombre' },
     { label: 'Descripción', key: 'descripcion' },
-  ]
+  ];
 
-  const handleDelete = async (esp) => {
+  const handleDelete = (esp) => {
     if (confirm(`¿Eliminar especialidad ${esp.nombre}?`)) {
-      try {
-        await api.especialidades.eliminar(esp.id)
-        fetchEspecialidades()
-      } catch (error) {
-        alert("Error al eliminar especialidad: " + error.message)
-      }
+      setEspecialidades(especialidades.filter(e => e.id !== esp.id));
     }
-  }
+  };
 
   const handleEdit = (esp) => {
-    setEditing(esp.id)
-    setFormData({ nombre: esp.nombre, descripcion: esp.descripcion || '' })
-    setShowModal(true)
-  }
+    setEditing(esp.id);
+    setFormData({ nombre: esp.nombre, descripcion: esp.descripcion });
+    setShowModal(true);
+  };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    try {
-      if (editing) {
-        await api.especialidades.actualizar(editing, formData)
-      } else {
-        await api.especialidades.registrar(formData)
-      }
-      await fetchEspecialidades()
-      setShowModal(false)
-      setEditing(null)
-      setFormData({ nombre: '', descripcion: '' })
-    } catch (error) {
-      alert("Error al guardar especialidad: " + error.message)
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (editing) {
+      setEspecialidades(especialidades.map(e => e.id === editing ? { ...e, ...formData } : e));
+    } else {
+      const newId = Math.max(...especialidades.map(e => e.id), 0) + 1;
+      setEspecialidades([...especialidades, { id: newId, ...formData }]);
     }
-  }
+    setShowModal(false);
+    setEditing(null);
+    setFormData({ nombre: '', descripcion: '' });
+  };
 
   const actions = [
     { icon: <FaEdit />, label: '', className: 'edit', handler: handleEdit },
     { icon: <FaTrash />, label: '', className: 'delete', handler: handleDelete },
-  ]
+  ];
 
   return (
     <div>
       <div className="page-header">
-        <h1>Especialidades</h1>
-        <button className="btn-primary" onClick={() => { setEditing(null); setFormData({ nombre: '', descripcion: '' }); setShowModal(true) }}>
+        <h1><FaBook /> Especialidades</h1>
+        <button className="btn-primary" onClick={() => { setEditing(null); setFormData({ nombre: '', descripcion: '' }); setShowModal(true); }}>
           <FaPlus /> Nueva Especialidad
         </button>
       </div>
@@ -87,11 +65,11 @@ const Especialidades = () => {
             <form onSubmit={handleSubmit}>
               <div className="form-group">
                 <label>Nombre</label>
-                <input value={formData.nombre} onChange={e => setFormData({ ...formData, nombre: e.target.value })} required />
+                <input value={formData.nombre} onChange={(e) => setFormData({ ...formData, nombre: e.target.value })} required />
               </div>
               <div className="form-group">
                 <label>Descripción</label>
-                <input value={formData.descripcion} onChange={e => setFormData({ ...formData, descripcion: e.target.value })} />
+                <input value={formData.descripcion} onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })} />
               </div>
               <div className="modal-actions">
                 <button type="button" onClick={() => setShowModal(false)}>Cancelar</button>
@@ -102,7 +80,7 @@ const Especialidades = () => {
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default Especialidades
+export default Especialidades;

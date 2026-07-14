@@ -1,66 +1,20 @@
-import React, { useState, useEffect } from 'react'
-import Table from '../components/Table'
-import Card from '../components/Card'
-import { FaEdit, FaTrash, FaPlus, FaFileMedical } from 'react-icons/fa'
-import api from '../services/api'
+import React, { useState } from 'react';
+import Table from '../components/Table';
+import Card from '../components/Card';
+import { FaEdit, FaTrash, FaPlus, FaHistory } from 'react-icons/fa';
+import { mockHistorial, mockPacientes } from '../data/mockData';
 
 const Historial = () => {
-  const [historial, setHistorial] = useState([])
-  const [pacientes, setPacientes] = useState([])
-  const [showModal, setShowModal] = useState(false)
-  const [editing, setEditing] = useState(null)
+  const [historial, setHistorial] = useState(mockHistorial);
+  const [showModal, setShowModal] = useState(false);
+  const [editing, setEditing] = useState(null);
   const [formData, setFormData] = useState({
     pacienteId: '',
     fecha: '',
     diagnostico: '',
     tratamiento: '',
     notas: ''
-  })
-
-  useEffect(() => {
-    fetchHistorial();
-    fetchPacientes();
-  }, []);
-
-  const fetchHistorial = async () => {
-    try {
-      const data = await api.historiales.listar();
-      setHistorial(data || []);
-    } catch (error) {
-      console.error("Error al cargar historiales médicos:", error);
-    }
-  };
-
-  const fetchPacientes = async () => {
-    try {
-      const data = await api.pacientes.listar();
-      setPacientes(data || []);
-    } catch (error) {
-      console.error("Error al cargar pacientes para historial:", error);
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    const payload = {
-      idPaciente: parseInt(formData.pacienteId),
-      fecha: formData.fecha,
-      diagnostico: formData.diagnostico,
-      tratamiento: formData.tratamiento,
-      observaciones: formData.notas
-    }
-
-    try {
-      // Nota: El backend sólo admite registrar nuevos historiales por ahora
-      await api.historiales.registrar(payload);
-      await fetchHistorial();
-      setShowModal(false);
-      setEditing(null);
-      setFormData({ pacienteId: '', fecha: '', diagnostico: '', tratamiento: '', notas: '' });
-    } catch (error) {
-      alert("Error al registrar historial médico: " + error.message);
-    }
-  }
+  });
 
   const columns = [
     { label: 'ID', key: 'id' },
@@ -68,62 +22,96 @@ const Historial = () => {
     { label: 'Fecha', key: 'fecha' },
     { label: 'Diagnóstico', key: 'diagnostico' },
     { label: 'Tratamiento', key: 'tratamiento' },
-  ]
+  ];
+
+  const getPacienteNombre = (id) => {
+    const p = mockPacientes.find(p => p.id === parseInt(id));
+    return p ? p.nombre : '';
+  };
+
+  const handleDelete = (reg) => {
+    if (confirm(`¿Eliminar registro médico?`)) {
+      setHistorial(historial.filter(h => h.id !== reg.id));
+    }
+  };
+
+  const handleEdit = (reg) => {
+    setEditing(reg.id);
+    setFormData({
+      pacienteId: reg.pacienteId,
+      fecha: reg.fecha,
+      diagnostico: reg.diagnostico,
+      tratamiento: reg.tratamiento,
+      notas: reg.notas || ''
+    });
+    setShowModal(true);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const pacienteNombre = getPacienteNombre(formData.pacienteId);
+    if (editing) {
+      setHistorial(historial.map(h => h.id === editing ? { ...h, ...formData, pacienteNombre } : h));
+    } else {
+      const newId = Math.max(...historial.map(h => h.id), 0) + 1;
+      setHistorial([...historial, { id: newId, ...formData, pacienteNombre }]);
+    }
+    setShowModal(false);
+    setEditing(null);
+    setFormData({ pacienteId: '', fecha: '', diagnostico: '', tratamiento: '', notas: '' });
+  };
+
+  const actions = [
+    { icon: <FaEdit />, label: '', className: 'edit', handler: handleEdit },
+    { icon: <FaTrash />, label: '', className: 'delete', handler: handleDelete },
+  ];
 
   const tableData = historial.map(h => ({
-    id: h.id,
-    pacienteNombre: h.paciente ? h.paciente.nombre : 'N/A',
-    fecha: h.fecha,
-    diagnostico: h.diagnostico,
-    tratamiento: h.tratamiento,
-    notas: h.observaciones
-  }))
+    ...h,
+    pacienteNombre: getPacienteNombre(h.pacienteId)
+  }));
 
   return (
     <div>
       <div className="page-header">
-        <h1>Historial Médico</h1>
-        <button className="btn-primary" onClick={() => { setEditing(null); setFormData({ pacienteId: '', fecha: '', diagnostico: '', tratamiento: '', notas: '' }); setShowModal(true) }}>
+        <h1><FaHistory /> Historial Médico</h1>
+        <button className="btn-primary" onClick={() => { setEditing(null); setFormData({ pacienteId: '', fecha: '', diagnostico: '', tratamiento: '', notas: '' }); setShowModal(true); }}>
           <FaPlus /> Nuevo Registro
         </button>
       </div>
       <Card>
-        {tableData.length === 0 ? (
-          <div className="no-results">No se encontraron registros médicos</div>
-        ) : (
-          <Table columns={columns} data={tableData} />
-        )}
+        <Table columns={columns} data={tableData} actions={actions} />
       </Card>
 
       {showModal && (
         <div className="modal">
           <div className="modal-content">
-            <h2>Nuevo Registro Médico</h2>
+            <h2>{editing ? 'Editar Registro' : 'Nuevo Registro Médico'}</h2>
             <form onSubmit={handleSubmit}>
               <div className="form-group">
                 <label>Paciente</label>
-                <select value={formData.pacienteId} onChange={e => setFormData({ ...formData, pacienteId: e.target.value })} required>
+                <select value={formData.pacienteId} onChange={(e) => setFormData({ ...formData, pacienteId: e.target.value })} required>
                   <option value="">Seleccione</option>
-                  {pacientes.map(p => (
-                    <option key={p.id} value={p.id}>{p.nombre} (DNI: {p.dni})</option>
+                  {mockPacientes.map(p => (
+                    <option key={p.id} value={p.id}>{p.nombre}</option>
                   ))}
                 </select>
               </div>
               <div className="form-group">
                 <label>Fecha</label>
-                <input type="date" value={formData.fecha} onChange={e => setFormData({ ...formData, fecha: e.target.value })} required />
+                <input type="date" value={formData.fecha} onChange={(e) => setFormData({ ...formData, fecha: e.target.value })} required />
               </div>
               <div className="form-group">
                 <label>Diagnóstico</label>
-                <textarea value={formData.diagnostico} onChange={e => setFormData({ ...formData, diagnostico: e.target.value })} rows="3" required />
+                <textarea value={formData.diagnostico} onChange={(e) => setFormData({ ...formData, diagnostico: e.target.value })} rows="3" required />
               </div>
               <div className="form-group">
                 <label>Tratamiento</label>
-                <textarea value={formData.tratamiento} onChange={e => setFormData({ ...formData, tratamiento: e.target.value })} rows="3" />
+                <textarea value={formData.tratamiento} onChange={(e) => setFormData({ ...formData, tratamiento: e.target.value })} rows="3" />
               </div>
               <div className="form-group">
                 <label>Notas adicionales</label>
-                <textarea value={formData.notas} onChange={e => setFormData({ ...formData, notas: e.target.value })} rows="2" />
+                <textarea value={formData.notas} onChange={(e) => setFormData({ ...formData, notas: e.target.value })} rows="2" />
               </div>
               <div className="modal-actions">
                 <button type="button" onClick={() => setShowModal(false)}>Cancelar</button>
@@ -134,7 +122,7 @@ const Historial = () => {
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default Historial
+export default Historial;
