@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import {
   FiHome, FiUsers, FiUserPlus, FiBook, FiMapPin,
   FiCalendar, FiFileText, FiDollarSign, FiCreditCard, FiBarChart2,
-  FiActivity
+  FiHeart
 } from 'react-icons/fi';
 import '../styles/layout.css';
 
@@ -23,24 +23,34 @@ const Sidebar = ({ isOpen }) => {
 
   return (
     <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
-      <div className="sidebar-logo">
-        <FiActivity size={32} color="#61a5c2" />
-        <span>MediHana</span>
+      <div className="sidebar-header">
+        <div className="sidebar-logo">
+          <FiHeart className="logo-icon" />
+          <span className="logo-text">MediHana</span>
+        </div>
+        <div className="sidebar-subtitle">Sistema Clínico</div>
       </div>
-      <ul className="sidebar-nav">
-        {menuItems.map((item) => (
-          <li key={item.path}>
-            <NavLink
-              to={item.path}
-              className={({ isActive }) => (isActive ? 'active' : '')}
-              title={!isOpen ? item.label : ''}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </NavLink>
-          </li>
-        ))}
-      </ul>
+      <nav className="sidebar-nav">
+        <ul className="nav-list">
+          {menuItems.map((item) => (
+            <li key={item.path} className="nav-item">
+              <NavLink
+                to={item.path}
+                className={({ isActive }) =>
+                  isActive ? 'nav-link active' : 'nav-link'
+                }
+              >
+                <span className="nav-icon">{item.icon}</span>
+                <span className="nav-label">{item.label}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="sidebar-footer">
+        <span>v2.0</span>
+        <span>© MediHana</span>
+      </div>
     </aside>
   );
 };

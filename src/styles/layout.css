@@ -1,5 +1,5 @@
 /* ============================================
-   LAYOUT - Navbar + Sidebar
+   LAYOUT - MediHana (Diseño Moderno)
    ============================================ */
 .layout {
   display: flex;
@@ -20,60 +20,114 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  z-index: 100;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
 }
 .sidebar.closed {
   width: 70px;
+}
+
+.sidebar-header {
+  padding: 1.5rem 1rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
 }
 .sidebar-logo {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  padding: 1.5rem 0;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: -0.5px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
 }
-.sidebar-logo svg {
+.sidebar-logo .logo-icon {
+  font-size: 1.8rem;
+  color: var(--primary-light);
+}
+.sidebar-logo .logo-text {
+  white-space: nowrap;
+}
+.sidebar.closed .sidebar-logo .logo-text {
+  display: none;
+}
+.sidebar.closed .sidebar-logo .logo-icon {
   font-size: 2rem;
 }
+.sidebar-subtitle {
+  text-align: center;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 0.2rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.sidebar.closed .sidebar-subtitle {
+  display: none;
+}
+
 .sidebar-nav {
-  list-style: none;
-  padding: 1rem 0 2rem;
-  margin: 0;
   flex: 1;
+  padding: 1rem 0.75rem 2rem;
+  overflow-y: auto;
 }
-.sidebar-nav li {
-  padding: 0 0.75rem;
+.nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
-.sidebar-nav li a {
+.nav-item {
+  margin-bottom: 0.2rem;
+}
+.nav-link {
   display: flex;
   align-items: center;
   gap: 1rem;
   padding: 0.7rem 1rem;
   border-radius: 12px;
-  color: rgba(255,255,255,0.7);
+  color: rgba(255, 255, 255, 0.7);
   text-decoration: none;
   transition: all 0.2s;
   font-weight: 500;
+  font-size: 0.9rem;
 }
-.sidebar-nav li a:hover {
-  background: rgba(255,255,255,0.08);
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
-.sidebar-nav li a.active {
-  background: rgba(255,255,255,0.15);
+.nav-link.active {
+  background: rgba(255, 255, 255, 0.15);
   color: #fff;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
 }
-.sidebar.closed .sidebar-nav li a span {
+.nav-icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.nav-label {
+  white-space: nowrap;
+}
+.sidebar.closed .nav-label {
   display: none;
 }
-.sidebar.closed .sidebar-nav li a {
+.sidebar.closed .nav-link {
   justify-content: center;
+  padding: 0.7rem;
 }
-.sidebar.closed .sidebar-logo span {
+.sidebar.closed .nav-icon {
+  font-size: 1.4rem;
+}
+
+.sidebar-footer {
+  padding: 0.8rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.3);
+  flex-shrink: 0;
+}
+.sidebar.closed .sidebar-footer {
   display: none;
 }
 
@@ -83,6 +137,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  transition: margin-left 0.3s ease;
 }
 
 /* --- Navbar --- */
@@ -92,42 +147,71 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #edf2f7;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+  border-bottom: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-sm);
   position: sticky;
   top: 0;
   z-index: 50;
+}
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 .menu-btn {
   background: none;
   border: none;
   font-size: 1.5rem;
   cursor: pointer;
-  color: #1e293b;
+  color: var(--gray-700);
   padding: 0.4rem;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .menu-btn:hover {
-  background: #f1f5f9;
+  background: var(--gray-100);
 }
 .navbar-brand {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #0b2b3d;
+  color: var(--gray-900);
   letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
-.navbar-brand span {
-  color: #2c7da0;
+.navbar-brand .brand-icon {
+  font-size: 1.4rem;
 }
-.navbar-user {
+.navbar-right {
   display: flex;
   align-items: center;
   gap: 1.5rem;
 }
-.navbar-user .user-name {
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary-bg);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+.user-name {
   font-weight: 500;
-  color: #1e293b;
+  color: var(--gray-700);
 }
 .logout-btn {
   display: flex;
@@ -135,16 +219,16 @@
   gap: 0.5rem;
   background: none;
   border: none;
-  color: #94a3b8;
+  color: var(--gray-400);
   font-weight: 500;
   cursor: pointer;
-  transition: 0.2s;
+  transition: var(--transition);
   padding: 0.4rem 0.8rem;
   border-radius: 50px;
 }
 .logout-btn:hover {
-  color: #ef4444;
-  background: #fef2f2;
+  color: var(--danger);
+  background: var(--danger-bg);
 }
 
 /* --- Page container --- */
@@ -164,13 +248,13 @@
 .page-header h1 {
   font-size: 1.8rem;
   font-weight: 700;
-  color: #0b2b3d;
+  color: var(--gray-900);
   display: flex;
   align-items: center;
   gap: 0.75rem;
 }
 .page-header h1 svg {
-  color: #2c7da0;
+  color: var(--primary);
 }
 
 /* --- Responsive --- */
@@ -193,5 +277,11 @@
   }
   .page-header h1 {
     font-size: 1.4rem;
+  }
+  .user-name {
+    display: none;
+  }
+  .navbar-brand .brand-text {
+    display: none;
   }
 }

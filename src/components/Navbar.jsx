@@ -6,23 +6,38 @@ import '../styles/layout.css';
 const Navbar = ({ toggleSidebar }) => {
   const { user, logout } = useAuth();
 
+  const getInitials = (name) => {
+    if (!name) return 'U';
+    return name
+      .split(' ')
+      .map(word => word[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+  };
+
   return (
     <nav className="navbar">
       <div className="navbar-left">
         <button className="menu-btn" onClick={toggleSidebar} aria-label="Toggle sidebar">
           <FiMenu size={24} />
         </button>
-        <span className="navbar-brand">
-          Medi<span>Hana</span>
-        </span>
+        <div className="navbar-brand">
+          <span className="brand-icon">🏥</span>
+          <span className="brand-text">MediHana</span>
+        </div>
       </div>
+
       <div className="navbar-right">
-        <div className="navbar-user">
-          <FiUser size={18} />
+        <div className="user-profile">
+          <div className="user-avatar">
+            {user?.name ? getInitials(user.name) : <FiUser />}
+          </div>
           <span className="user-name">Hola, {user?.name || 'Usuario'}</span>
         </div>
         <button className="logout-btn" onClick={logout}>
-          <FiLogOut /> Salir
+          <FiLogOut />
+          <span>Salir</span>
         </button>
       </div>
     </nav>

@@ -1,14 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Table from '../components/Table';
 import Card from '../components/Card';
 import { FaEdit, FaTrash, FaPlus, FaMapPin } from 'react-icons/fa';
-import { mockConsultorios } from '../data/mockData';
+import api from '../services/api';
 
 const Consultorios = () => {
-  const [consultorios, setConsultorios] = useState(mockConsultorios);
+  const [consultorios, setConsultorios] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [formData, setFormData] = useState({ nombre: '', ubicacion: '', telefono: '' });
+
+  useEffect(() => {
+    fetchConsultorios();
+  }, []);
+
+  const fetchConsultorios = async () => {
+    try {
+      const data = await api.consultorios.listar();
+      setConsultorios(data || []);
+    } catch (error) {
+      console.error("Error al cargar consultorios:", error);
+    }
+  };
 
   const columns = [
     { label: 'ID', key: 'id' },
@@ -17,29 +30,38 @@ const Consultorios = () => {
     { label: 'Teléfono', key: 'telefono' },
   ];
 
-  const handleDelete = (c) => {
+  const handleDelete = async (c) => {
     if (confirm(`¿Eliminar consultorio ${c.nombre}?`)) {
-      setConsultorios(consultorios.filter(con => con.id !== c.id));
+      try {
+        await api.consultorios.eliminar(c.id);
+        fetchConsultorios();
+      } catch (error) {
+        alert("Error al eliminar consultorio: " + error.message);
+      }
     }
   };
 
   const handleEdit = (c) => {
     setEditing(c.id);
-    setFormData({ nombre: c.nombre, ubicacion: c.ubicacion, telefono: c.telefono });
+    setFormData({ nombre: c.nombre, ubicacion: c.ubicacion || '', telefono: c.telefono || '' });
     setShowModal(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (editing) {
-      setConsultorios(consultorios.map(c => c.id === editing ? { ...c, ...formData } : c));
-    } else {
-      const newId = Math.max(...consultorios.map(c => c.id), 0) + 1;
-      setConsultorios([...consultorios, { id: newId, ...formData }]);
+    try {
+      if (editing) {
+        await api.consultorios.actualizar(editing, formData);
+      } else {
+        await api.consultorios.registrar(formData);
+      }
+      await fetchConsultorios();
+      setShowModal(false);
+      setEditing(null);
+      setFormData({ nombre: '', ubicacion: '', telefono: '' });
+    } catch (error) {
+      alert("Error al guardar consultorio: " + error.message);
     }
-    setShowModal(false);
-    setEditing(null);
-    setFormData({ nombre: '', ubicacion: '', telefono: '' });
   };
 
   const actions = [
@@ -66,15 +88,15 @@ const Consultorios = () => {
             <form onSubmit={handleSubmit}>
               <div className="form-group">
                 <label>Nombre</label>
-                <input value={formData.nombre} onChange={(e) => setFormData({ ...formData, nombre: e.target.value })} required />
+                <input value={formData.nombre} onChange={e => setFormData({ ...formData, nombre: e.target.value })} required />
               </div>
               <div className="form-group">
                 <label>Ubicación</label>
-                <input value={formData.ubicacion} onChange={(e) => setFormData({ ...formData, ubicacion: e.target.value })} />
+                <input value={formData.ubicacion} onChange={e => setFormData({ ...formData, ubicacion: e.target.value })} />
               </div>
               <div className="form-group">
                 <label>Teléfono</label>
-                <input value={formData.telefono} onChange={(e) => setFormData({ ...formData, telefono: e.target.value })} />
+                <input value={formData.telefono} onChange={e => setFormData({ ...formData, telefono: e.target.value })} />
               </div>
               <div className="modal-actions">
                 <button type="button" onClick={() => setShowModal(false)}>Cancelar</button>

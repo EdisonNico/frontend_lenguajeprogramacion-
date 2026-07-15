@@ -1,76 +1,45 @@
-import React, { createContext, useState, useContext, useEffect } from 'react'
-import api from '../services/api'
+import React, { createContext, useState, useContext, useEffect } from 'react';
+import api from '../services/api';
 
-const AuthContext = createContext()
+const AuthContext = createContext();
 
-export const useAuth = () => useContext(AuthContext)
+export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
-
-
-  // Revisar si existe sesión guardada
   useEffect(() => {
-
-    const token = localStorage.getItem('token')
-
+    const token = localStorage.getItem('token');
     if (token) {
-      setUser({
-        token,
-        rol: "USER"
-      })
+      setUser({ token });
     }
+    setLoading(false);
+  }, []);
 
-    setLoading(false)
-
-  }, [])
-
-
-  // Login real
   const login = async (dni, password) => {
     try {
-
-      const response = await api.auth.login(dni, password)
-
+      const response = await api.auth.login(dni, password);
       if (response && response.token) {
-
-        localStorage.setItem('token', response.token)
-
-        setUser({
-          dni,
-          token: response.token,
-          rol: "USER"
-        })
-
-        return true
+        localStorage.setItem('token', response.token);
+        setUser({ dni, token: response.token });
+        return true;
       }
-
-      return false
-
+      return false;
     } catch (error) {
-
-      console.error("Error al iniciar sesión:", error)
-      return false
-
+      console.error("Error al iniciar sesión:", error);
+      return false;
     }
-  }
+  };
 
-
-  // Cerrar sesión
   const logout = () => {
-
-    localStorage.removeItem('token')
-
-    setUser(null)
-
-  }
-
+    localStorage.removeItem('token');
+    setUser(null);
+  };
 
   return (
     <AuthContext.Provider value={{ user, login, logout, loading }}>
       {!loading && children}
     </AuthContext.Provider>
-  )
-}
+  );
+};

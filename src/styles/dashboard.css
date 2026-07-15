@@ -1,11 +1,10 @@
 /* ============================================
-   DASHBOARD
+   DASHBOARD - MediHana
    ============================================ */
 .dashboard h1 {
   margin-bottom: 2rem;
 }
 
-/* --- Estadísticas --- */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -14,18 +13,18 @@
 }
 .stat-card {
   background: #ffffff;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
   display: flex;
   align-items: center;
   gap: 1.2rem;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-sm);
   transition: transform 0.25s, box-shadow 0.25s;
-  border-left: 5px solid #2c7da0;
+  border-left: 5px solid var(--primary);
 }
 .stat-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
 }
 .stat-icon {
   width: 52px;
@@ -33,16 +32,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #e6f0f7;
-  border-radius: 16px;
+  background: var(--primary-bg);
+  border-radius: var(--radius-md);
   font-size: 1.8rem;
-  color: #2c7da0;
+  color: var(--primary);
   flex-shrink: 0;
 }
 .stat-info h3 {
   font-size: 0.85rem;
   font-weight: 500;
-  color: #64748b;
+  color: var(--gray-500);
   margin-bottom: 0.2rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -50,11 +49,10 @@
 .stat-info p {
   font-size: 1.8rem;
   font-weight: 700;
-  color: #0b2b3d;
+  color: var(--gray-900);
   margin: 0;
 }
 
-/* --- Grid de tarjetas --- */
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -69,11 +67,10 @@
   gap: 0.6rem;
 }
 .dashboard-grid .card-header svg {
-  color: #2c7da0;
+  color: var(--primary);
   font-size: 1.2rem;
 }
 
-/* --- Listas recientes --- */
 .recent-list {
   list-style: none;
   padding: 0;
@@ -84,34 +81,39 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.8rem 0;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--gray-100);
   font-size: 0.95rem;
 }
 .recent-list li:last-child {
   border-bottom: none;
 }
 .recent-list .badge {
-  background: #dbeafe;
-  color: #2563eb;
+  display: inline-block;
   padding: 0.2rem 0.8rem;
   border-radius: 50px;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
 }
 .badge-success {
-  background: #d1fae5;
-  color: #059669;
+  background: var(--success-bg);
+  color: var(--success);
 }
 .badge-warning {
-  background: #fef3c7;
-  color: #d97706;
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 .badge-danger {
-  background: #fee2e2;
-  color: #dc2626;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.badge-primary {
+  background: var(--primary-bg);
+  color: var(--primary);
 }
 
-/* --- Gráfico simple --- */
+/* Gráfico de barras simple */
 .chart-bars {
   display: flex;
   align-items: flex-end;
@@ -121,14 +123,20 @@
 }
 .chart-bar {
   flex: 1;
-  background: linear-gradient(180deg, #2c7da0, #61a5c2);
-  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, var(--primary), var(--primary-light));
+  border-radius: 6px 6px 0 0;
   transition: height 0.3s;
   min-height: 8px;
   position: relative;
 }
 .chart-bar:hover {
   opacity: 0.8;
+}
+.chart-bar-label {
+  font-size: 0.65rem;
+  color: var(--gray-400);
+  text-align: center;
+  margin-top: 0.3rem;
 }
 
 /* Responsive */
