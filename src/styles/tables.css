@@ -1,88 +1,43 @@
-/* ============================================
-   TABLAS
-   ============================================ */
 .table-responsive {
   overflow-x: auto;
-  border-radius: 16px;
-  background: #ffffff;
 }
 
 .data-table {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 0.9rem;
-}
-.data-table thead {
-  background: #f8fafc;
-}
-.data-table th {
-  padding: 0.9rem 1.2rem;
-  text-align: left;
-  font-weight: 600;
-  color: #334155;
-  border-bottom: 2px solid #e2e8f0;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-.data-table td {
-  padding: 0.9rem 1.2rem;
-  border-bottom: 1px solid #edf2f7;
-  color: #1e293b;
-}
-.data-table tbody tr {
-  transition: background 0.15s;
-}
-.data-table tbody tr:hover {
-  background: #f8fafc;
-}
-.data-table tbody tr:last-child td {
-  border-bottom: none;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
-/* --- Acciones --- */
+.data-table th, .data-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.data-table th {
+  background-color: #f1f3f5;
+  font-weight: 600;
+}
+
 .actions-cell {
   display: flex;
   gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: #94a3b8;
-  cursor: pointer;
-  transition: 0.2s;
-  font-size: 0.9rem;
-}
-.action-btn:hover {
-  background: #f1f5f9;
-  color: #0b2b3d;
-}
-.action-btn.edit:hover {
-  background: #dbeafe;
-  color: #2563eb;
-}
-.action-btn.delete:hover {
-  background: #fee2e2;
-  color: #dc2626;
-}
-.action-btn.view:hover {
-  background: #d1fae5;
-  color: #059669;
 }
 
-/* --- Responsive --- */
-@media (max-width: 768px) {
-  .data-table th,
-  .data-table td {
-    padding: 0.6rem 0.8rem;
-    font-size: 0.8rem;
-  }
+.action-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 0.25rem;
+}
+
+.action-btn.edit {
+  color: #2c7da0;
+}
+
+.action-btn.delete {
+  color: #dc3545;
 }
