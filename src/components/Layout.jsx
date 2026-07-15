@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
-import Navbar from './Navbar';
-import Sidebar from './Sidebar';
-import '../styles/layout.css';
+import React, { useState } from 'react'
+import { Outlet } from 'react-router-dom'
+import Navbar from './Navbar'
+import Sidebar from './Sidebar'
+import '../styles/layout.css'
 
 const Layout = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(true)
 
   return (
     <div className="layout">
@@ -17,7 +17,7 @@ const Layout = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Layout;
+export default Layout

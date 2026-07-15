@@ -1,5 +1,5 @@
-import React from 'react';
-import '../styles/tables.css';
+import React from 'react'
+import '../styles/tables.css'
 
 const Table = ({ columns, data, actions }) => {
   return (
@@ -26,9 +26,8 @@ const Table = ({ columns, data, actions }) => {
                       key={i}
                       className={`action-btn ${action.className}`}
                       onClick={() => action.handler(row)}
-                      title={action.label}
                     >
-                      {action.icon}
+                      {action.icon} {action.label}
                     </button>
                   ))}
                 </td>
@@ -38,7 +37,7 @@ const Table = ({ columns, data, actions }) => {
         </tbody>
       </table>
     </div>
-  );
-};
+  )
+}
 
-export default Table;
+export default Table

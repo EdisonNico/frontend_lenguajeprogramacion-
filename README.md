@@ -1,4 +1,4 @@
-# MediHana-Frontend
+# 🏥💻 MediHana-Frontend
 
 > Sistema web de gestión clínica desarrollado con **React JSX + Vite**, orientado a la administración de pacientes, médicos, citas, consultorios, pagos, facturas e informes.
 
@@ -12,7 +12,7 @@
 
 ---
 
-## Sobre el proyecto
+## 📌 Sobre el proyecto
 
 **MediHana-Frontend** es una aplicación web para la gestión visual de una clínica médica.
 Permite organizar información relacionada con pacientes, médicos, especialidades, consultorios, citas, historial médico, facturas, pagos e informes.
@@ -21,7 +21,7 @@ El sistema cuenta con una interfaz moderna, limpia y responsive, desarrollada co
 
 ---
 
-## Funcionalidades principales
+## ✨ Funcionalidades principales
 
 * Panel principal administrativo.
 * Gestión de pacientes.
@@ -39,7 +39,7 @@ El sistema cuenta con una interfaz moderna, limpia y responsive, desarrollada co
 
 ---
 
-## Estructura del proyecto
+## 🏗️ Estructura del proyecto
 
 ```txt
 frontend_medihana/
@@ -94,7 +94,7 @@ frontend_medihana/
 
 ---
 
-## Tecnologías utilizadas
+## 🛠️ Tecnologías utilizadas
 
 | Tecnología           | Uso                                      |
 | -------------------- | ---------------------------------------- |
@@ -109,28 +109,28 @@ frontend_medihana/
 
 ---
 
-## Instalación y ejecución
+## 🚀 Instalación y ejecución
 
-### 1️. Clonar el repositorio
+### 1️⃣ Clonar el repositorio
 
 ```bash
 git clone https://github.com/EdisonNico/frontend_medihana.git
 cd frontend_medihana
 ```
 
-### 2️. Instalar dependencias
+### 2️⃣ Instalar dependencias
 
 ```bash
 npm install
 ```
 
-### 3️. Ejecutar el proyecto
+### 3️⃣ Ejecutar el proyecto
 
 ```bash
 npm run dev
 ```
 
-### 4️. Abrir en el navegador
+### 4️⃣ Abrir en el navegador
 
 ```txt
 http://localhost:5173/
@@ -138,7 +138,7 @@ http://localhost:5173/
 
 ---
 
-## Flujo de trabajo con Git
+## 🔄 Flujo de trabajo con Git
 
 ```bash
 git checkout -b feature/nombre-funcionalidad
@@ -149,7 +149,7 @@ git push origin feature/nombre-funcionalidad
 
 ---
 
-## Futuras mejoras
+## 🚀 Futuras mejoras
 
 * Conexión con backend.
 * Base de datos real.
@@ -165,7 +165,13 @@ git push origin feature/nombre-funcionalidad
 
 ---
 
-## Estado del proyecto
+## 👥 Equipo
 
-En desarrollo activo.
+Proyecto académico desarrollado para el curso **Lenguajes de Programación**.
+
+---
+
+## 📌 Estado del proyecto
+
+🚧 En desarrollo activo.
 

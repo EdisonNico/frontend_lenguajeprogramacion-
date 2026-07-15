@@ -1,127 +1,127 @@
-import React, { useState } from 'react';
-import Table from '../components/Table';
-import Card from '../components/Card';
-import { FaEdit, FaTrash, FaPlus, FaPrint, FaFileInvoice } from 'react-icons/fa';
-import { mockFacturas, mockPacientes } from '../data/mockData';
+import React, { useState, useEffect } from 'react'
+import Table from '../components/Table'
+import Card from '../components/Card'
+import { FaPlus, FaPrint } from 'react-icons/fa'
+import api from '../services/api'
 
 const Facturas = () => {
-  const [facturas, setFacturas] = useState(mockFacturas);
-  const [showModal, setShowModal] = useState(false);
-  const [editing, setEditing] = useState(null);
+  const [facturas, setFacturas] = useState([])
+  const [citasAtendidas, setCitasAtendidas] = useState([])
+  const [showModal, setShowModal] = useState(false)
   const [formData, setFormData] = useState({
-    pacienteId: '',
+    citaId: '',
     monto: '',
-    fecha: '',
-    estado: 'Pendiente',
-    descripcion: ''
-  });
+    fechaEmision: ''
+  })
+
+  useEffect(() => {
+    fetchFacturas();
+    fetchCitasAtendidas();
+  }, []);
+
+  const fetchFacturas = async () => {
+    try {
+      const data = await api.facturacion.listar();
+      setFacturas(data || []);
+    } catch (error) {
+      console.error("Error al cargar facturas:", error);
+    }
+  };
+
+  const fetchCitasAtendidas = async () => {
+    try {
+      const data = await api.citas.listar();
+      // Filtrar citas en estado 2 (Atendida)
+      const atendidas = data.filter(c => c.estado === 2);
+      setCitasAtendidas(atendidas);
+    } catch (error) {
+      console.error("Error al cargar citas atendidas:", error);
+    }
+  };
+
+  const handlePrint = (fact) => {
+    alert(`Imprimiendo factura #${fact.id} - Paciente: ${fact.pacienteNombre} - Monto: $${fact.montoRaw}`)
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    const payload = {
+      idCita: parseInt(formData.citaId),
+      monto: parseFloat(formData.monto),
+      fechaEmision: formData.fechaEmision
+    }
+
+    try {
+      await api.facturacion.emitir(payload);
+      await fetchFacturas();
+      await fetchCitasAtendidas(); // recargar
+      setShowModal(false);
+      setFormData({ citaId: '', monto: '', fechaEmision: '' });
+    } catch (error) {
+      alert("Error al emitir factura: " + error.message);
+    }
+  }
 
   const columns = [
     { label: 'ID', key: 'id' },
     { label: 'Paciente', key: 'pacienteNombre' },
+    { label: 'Cita ID', key: 'citaId' },
     { label: 'Monto', key: 'monto' },
-    { label: 'Fecha', key: 'fecha' },
+    { label: 'Fecha Emisión', key: 'fecha' },
     { label: 'Estado', key: 'estado' },
-  ];
-
-  const getPacienteNombre = (id) => {
-    const p = mockPacientes.find(p => p.id === parseInt(id));
-    return p ? p.nombre : '';
-  };
-
-  const handleDelete = (fact) => {
-    if (confirm(`¿Eliminar factura #${fact.id}?`)) {
-      setFacturas(facturas.filter(f => f.id !== fact.id));
-    }
-  };
-
-  const handleEdit = (fact) => {
-    setEditing(fact.id);
-    setFormData({
-      pacienteId: fact.pacienteId,
-      monto: fact.monto,
-      fecha: fact.fecha,
-      estado: fact.estado,
-      descripcion: fact.descripcion || ''
-    });
-    setShowModal(true);
-  };
-
-  const handlePrint = (fact) => {
-    alert(`Imprimiendo factura #${fact.id} - Monto: $${fact.monto}`);
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const pacienteNombre = getPacienteNombre(formData.pacienteId);
-    if (editing) {
-      setFacturas(facturas.map(f => f.id === editing ? { ...f, ...formData, pacienteNombre } : f));
-    } else {
-      const newId = Math.max(...facturas.map(f => f.id), 0) + 1;
-      setFacturas([...facturas, { id: newId, ...formData, pacienteNombre }]);
-    }
-    setShowModal(false);
-    setEditing(null);
-    setFormData({ pacienteId: '', monto: '', fecha: '', estado: 'Pendiente', descripcion: '' });
-  };
+  ]
 
   const actions = [
-    { icon: <FaEdit />, label: '', className: 'edit', handler: handleEdit },
-    { icon: <FaPrint />, label: '', className: 'view', handler: handlePrint },
-    { icon: <FaTrash />, label: '', className: 'delete', handler: handleDelete },
-  ];
+    { icon: <FaPrint />, label: '', className: 'edit', handler: handlePrint }
+  ]
 
   const tableData = facturas.map(f => ({
-    ...f,
-    pacienteNombre: getPacienteNombre(f.pacienteId),
-    monto: `$${f.monto}`
-  }));
+    id: f.id,
+    pacienteNombre: f.cita && f.cita.paciente ? f.cita.paciente.nombre : 'N/A',
+    citaId: f.cita ? f.cita.id : 'N/A',
+    monto: `$${f.monto}`,
+    montoRaw: f.monto,
+    fecha: f.fechaEmision,
+    estado: f.estadoPago === 1 ? 'Pagado' : 'Pendiente'
+  }))
 
   return (
     <div>
       <div className="page-header">
-        <h1><FaFileInvoice /> Facturas</h1>
-        <button className="btn-primary" onClick={() => { setEditing(null); setFormData({ pacienteId: '', monto: '', fecha: '', estado: 'Pendiente', descripcion: '' }); setShowModal(true); }}>
+        <h1>Facturas</h1>
+        <button className="btn-primary" onClick={() => { setFormData({ citaId: '', monto: '', fechaEmision: '' }); setShowModal(true) }}>
           <FaPlus /> Nueva Factura
         </button>
       </div>
       <Card>
-        <Table columns={columns} data={tableData} actions={actions} />
+        {tableData.length === 0 ? (
+          <div className="no-results">No se encontraron facturas</div>
+        ) : (
+          <Table columns={columns} data={tableData} actions={actions} />
+        )}
       </Card>
 
       {showModal && (
         <div className="modal">
           <div className="modal-content">
-            <h2>{editing ? 'Editar Factura' : 'Nueva Factura'}</h2>
+            <h2>Nueva Factura</h2>
             <form onSubmit={handleSubmit}>
               <div className="form-group">
-                <label>Paciente</label>
-                <select value={formData.pacienteId} onChange={(e) => setFormData({ ...formData, pacienteId: e.target.value })} required>
-                  <option value="">Seleccione</option>
-                  {mockPacientes.map(p => (
-                    <option key={p.id} value={p.id}>{p.nombre}</option>
+                <label>Cita Atendida</label>
+                <select value={formData.citaId} onChange={e => setFormData({ ...formData, citaId: e.target.value })} required>
+                  <option value="">Seleccione cita del paciente</option>
+                  {citasAtendidas.map(c => (
+                    <option key={c.id} value={c.id}>Cita #{c.id} - Paciente: {c.paciente ? c.paciente.nombre : 'N/A'} (Fecha: {c.fecha})</option>
                   ))}
                 </select>
               </div>
               <div className="form-group">
                 <label>Monto</label>
-                <input type="number" step="0.01" value={formData.monto} onChange={(e) => setFormData({ ...formData, monto: e.target.value })} required />
+                <input type="number" step="0.01" value={formData.monto} onChange={e => setFormData({ ...formData, monto: e.target.value })} required />
               </div>
               <div className="form-group">
-                <label>Fecha</label>
-                <input type="date" value={formData.fecha} onChange={(e) => setFormData({ ...formData, fecha: e.target.value })} required />
-              </div>
-              <div className="form-group">
-                <label>Estado</label>
-                <select value={formData.estado} onChange={(e) => setFormData({ ...formData, estado: e.target.value })}>
-                  <option value="Pendiente">Pendiente</option>
-                  <option value="Pagado">Pagado</option>
-                  <option value="Vencido">Vencido</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Descripción</label>
-                <textarea value={formData.descripcion} onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })} rows="2" />
+                <label>Fecha de Emisión</label>
+                <input type="date" value={formData.fechaEmision} onChange={e => setFormData({ ...formData, fechaEmision: e.target.value })} required />
               </div>
               <div className="modal-actions">
                 <button type="button" onClick={() => setShowModal(false)}>Cancelar</button>
@@ -132,7 +132,7 @@ const Facturas = () => {
         </div>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default Facturas;
+export default Facturas

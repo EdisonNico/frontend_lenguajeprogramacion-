@@ -1,30 +1,43 @@
-import React, { useState } from 'react';
+// src/pages/Medicos.jsx
+import React, { useState, useEffect } from 'react';
 import Table from '../components/Table';
 import Card from '../components/Card';
-import { FaEdit, FaTrash, FaPlus, FaSearch, FaUserMd } from 'react-icons/fa';
-import { mockMedicos, mockEspecialidades } from '../data/mockData';
+import { FaEdit, FaTrash, FaPlus, FaSearch } from 'react-icons/fa';
+import api from '../services/api';
+import '../styles/tables.css';
 
 const Medicos = () => {
-  const [medicos, setMedicos] = useState(mockMedicos);
+  const [medicos, setMedicos] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [formData, setFormData] = useState({
     nombre: '',
     dni: '',
-    especialidadId: '',
-    email: '',
+    horarioDisponible: '',
     telefono: ''
   });
 
-  const filteredMedicos = medicos.filter((medico) => {
+  useEffect(() => {
+    fetchMedicos();
+  }, []);
+
+  const fetchMedicos = async () => {
+    try {
+      const data = await api.medicos.listar();
+      setMedicos(data || []);
+    } catch (error) {
+      console.error("Error al cargar médicos:", error);
+    }
+  };
+
+  const filteredMedicos = medicos.filter(medico => {
     const term = searchTerm.toLowerCase();
-    const especialidadNombre = mockEspecialidades.find(e => e.id === medico.especialidadId)?.nombre.toLowerCase() || '';
     return (
-      medico.id.toString().includes(term) ||
-      medico.dni.toLowerCase().includes(term) ||
-      medico.nombre.toLowerCase().includes(term) ||
-      especialidadNombre.includes(term)
+      (medico.id && medico.id.toString().includes(term)) ||
+      (medico.dni && medico.dni.toLowerCase().includes(term)) ||
+      (medico.nombre && medico.nombre.toLowerCase().includes(term)) ||
+      (medico.horarioDisponible && medico.horarioDisponible.toLowerCase().includes(term))
     );
   });
 
@@ -32,19 +45,18 @@ const Medicos = () => {
     { label: 'ID', key: 'id' },
     { label: 'DNI', key: 'dni' },
     { label: 'Nombre', key: 'nombre' },
-    { label: 'Especialidad', key: 'especialidadNombre' },
-    { label: 'Email', key: 'email' },
+    { label: 'Horario Disponible', key: 'horarioDisponible' },
     { label: 'Teléfono', key: 'telefono' },
   ];
 
-  const getEspecialidadNombre = (id) => {
-    const esp = mockEspecialidades.find(e => e.id === parseInt(id));
-    return esp ? esp.nombre : '';
-  };
-
-  const handleDelete = (medico) => {
+  const handleDelete = async (medico) => {
     if (confirm(`¿Eliminar a ${medico.nombre}?`)) {
-      setMedicos(medicos.filter(m => m.id !== medico.id));
+      try {
+        await api.medicos.eliminar(medico.id);
+        fetchMedicos();
+      } catch (error) {
+        alert("Error al eliminar médico: " + error.message);
+      }
     }
   };
 
@@ -53,25 +65,35 @@ const Medicos = () => {
     setFormData({
       nombre: medico.nombre,
       dni: medico.dni,
-      especialidadId: medico.especialidadId,
-      email: medico.email,
-      telefono: medico.telefono
+      horarioDisponible: medico.horarioDisponible || '',
+      telefono: medico.telefono || ''
     });
     setShowModal(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const especialidadNombre = getEspecialidadNombre(formData.especialidadId);
-    if (editing) {
-      setMedicos(medicos.map(m => m.id === editing ? { ...m, ...formData, especialidadNombre } : m));
-    } else {
-      const newId = Math.max(...medicos.map(m => m.id), 0) + 1;
-      setMedicos([...medicos, { id: newId, ...formData, especialidadNombre }]);
+    const payload = {
+      nombre: formData.nombre,
+      dni: formData.dni,
+      horarioDisponible: formData.horarioDisponible,
+      telefono: formData.telefono,
+      estado: 1
+    };
+
+    try {
+      if (editing) {
+        await api.medicos.actualizar(editing, payload);
+      } else {
+        await api.medicos.registrar(payload);
+      }
+      await fetchMedicos();
+      setShowModal(false);
+      setEditing(null);
+      setFormData({ nombre: '', dni: '', horarioDisponible: '', telefono: '' });
+    } catch (error) {
+      alert("Error al guardar médico: " + error.message);
     }
-    setShowModal(false);
-    setEditing(null);
-    setFormData({ nombre: '', dni: '', especialidadId: '', email: '', telefono: '' });
   };
 
   const actions = [
@@ -79,16 +101,11 @@ const Medicos = () => {
     { icon: <FaTrash />, label: '', className: 'delete', handler: handleDelete },
   ];
 
-  const tableData = filteredMedicos.map(m => ({
-    ...m,
-    especialidadNombre: getEspecialidadNombre(m.especialidadId)
-  }));
-
   return (
     <div>
       <div className="page-header">
-        <h1><FaUserMd /> Médicos</h1>
-        <button className="btn-primary" onClick={() => { setEditing(null); setFormData({ nombre: '', dni: '', especialidadId: '', email: '', telefono: '' }); setShowModal(true); }}>
+        <h1>Médicos</h1>
+        <button className="btn-primary" onClick={() => { setEditing(null); setFormData({ nombre: '', dni: '', horarioDisponible: '', telefono: '' }); setShowModal(true); }}>
           <FaPlus /> Nuevo Médico
         </button>
       </div>
@@ -98,7 +115,7 @@ const Medicos = () => {
           <FaSearch className="search-icon" />
           <input
             type="text"
-            placeholder="Buscar por ID, DNI, nombre o especialidad..."
+            placeholder="🔍 Buscar por DNI, nombre o horario..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="search-input"
@@ -107,10 +124,10 @@ const Medicos = () => {
       </div>
 
       <Card>
-        {tableData.length === 0 ? (
+        {filteredMedicos.length === 0 ? (
           <div className="no-results">No se encontraron resultados</div>
         ) : (
-          <Table columns={columns} data={tableData} actions={actions} />
+          <Table columns={columns} data={filteredMedicos} actions={actions} />
         )}
       </Card>
 
@@ -121,28 +138,19 @@ const Medicos = () => {
             <form onSubmit={handleSubmit}>
               <div className="form-group">
                 <label>Nombre</label>
-                <input value={formData.nombre} onChange={(e) => setFormData({ ...formData, nombre: e.target.value })} required />
+                <input value={formData.nombre} onChange={e => setFormData({ ...formData, nombre: e.target.value })} required />
               </div>
               <div className="form-group">
                 <label>DNI</label>
-                <input value={formData.dni} onChange={(e) => setFormData({ ...formData, dni: e.target.value })} required />
+                <input value={formData.dni} onChange={e => setFormData({ ...formData, dni: e.target.value })} required />
               </div>
               <div className="form-group">
-                <label>Especialidad</label>
-                <select value={formData.especialidadId} onChange={(e) => setFormData({ ...formData, especialidadId: e.target.value })} required>
-                  <option value="">Seleccione</option>
-                  {mockEspecialidades.map(esp => (
-                    <option key={esp.id} value={esp.id}>{esp.nombre}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Email</label>
-                <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required />
+                <label>Horario Disponible</label>
+                <input value={formData.horarioDisponible} onChange={e => setFormData({ ...formData, horarioDisponible: e.target.value })} placeholder="Ej: Lun-Vie 8am-2pm" required />
               </div>
               <div className="form-group">
                 <label>Teléfono</label>
-                <input value={formData.telefono} onChange={(e) => setFormData({ ...formData, telefono: e.target.value })} />
+                <input value={formData.telefono} onChange={e => setFormData({ ...formData, telefono: e.target.value })} />
               </div>
               <div className="modal-actions">
                 <button type="button" onClick={() => setShowModal(false)}>Cancelar</button>
