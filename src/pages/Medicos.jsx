@@ -141,7 +141,16 @@ const Medicos = () => {
               </div>
               <div className="form-group">
                 <label>DNI</label>
-                <input value={formData.dni} onChange={e => setFormData({ ...formData, dni: e.target.value })} required />
+                <input 
+                  type="text"
+                  value={formData.dni} 
+                  onChange={e => {
+                    const soloNumerosValue = e.target.value.replace(/\D/g, '');
+                    setFormData({ ...formData, dni: soloNumerosValue });
+                  }} 
+                  required 
+                  placeholder="Solo números"
+                />
               </div>
               <div className="form-group">
                 <label>Horario Disponible</label>
@@ -149,7 +158,15 @@ const Medicos = () => {
               </div>
               <div className="form-group">
                 <label>Teléfono</label>
-                <input value={formData.telefono} onChange={e => setFormData({ ...formData, telefono: e.target.value })} />
+                <input 
+                  type="text"
+                  value={formData.telefono} 
+                  onChange={e => {
+                    const soloNumerosValue = e.target.value.replace(/\D/g, '');
+                    setFormData({ ...formData, telefono: soloNumerosValue });
+                  }} 
+                  placeholder="Solo números"
+                />
               </div>
               <div className="modal-actions">
                 <button type="button" onClick={() => setShowModal(false)}>Cancelar</button>

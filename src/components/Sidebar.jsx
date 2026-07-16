@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import {
-  FiHome, FiUsers, FiUserPlus, FiBook, FiMapPin,
+  FiHome, FiUsers, FiUserPlus, FiBook,
   FiCalendar, FiFileText, FiDollarSign, FiCreditCard, FiBarChart2,
   FiHeart
 } from 'react-icons/fi';
@@ -13,7 +13,7 @@ const Sidebar = ({ isOpen }) => {
     { path: '/pacientes', label: 'Pacientes', icon: <FiUsers /> },
     { path: '/medicos', label: 'Médicos', icon: <FiUserPlus /> },
     { path: '/especialidades', label: 'Especialidades', icon: <FiBook /> },
-    { path: '/consultorios', label: 'Consultorios', icon: <FiMapPin /> },
+    // { path: '/consultorios', label: 'Consultorios', icon: <FiMapPin /> }, // ELIMINADO
     { path: '/citas', label: 'Citas', icon: <FiCalendar /> },
     { path: '/historial', label: 'Historial Médico', icon: <FiFileText /> },
     { path: '/facturas', label: 'Facturas', icon: <FiDollarSign /> },
